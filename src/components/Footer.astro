@@ -2,6 +2,8 @@
 import { site } from '../config';
 import { fileUrl, url } from '../lib/paths';
 
+const favoritesUrl = `https://www.google.com/preferences/favorites?q=${new URL(site.url).hostname}`;
+
 const explore = [
   { href: url('/blog/'), label: 'Stories' },
   { href: url('/destinations/'), label: 'Destinations' },
@@ -23,6 +25,12 @@ const work = [
         Family trips and close-to-home days with Andrew, Michelle, Harrison, Sullivan, and Maeve.
         The stories live here. The films live on YouTube.
       </p>
+      <div class="footer-favorites">
+        <div google-add-preferred-source-btn data-theme="dark"></div>
+        <noscript>
+          <a href={favoritesUrl}>Add to favorites</a>
+        </noscript>
+      </div>
     </div>
     <div>
       <p class="footer-label">Explore</p>

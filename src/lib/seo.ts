@@ -52,3 +52,27 @@ export function breadcrumb(items: { name: string; path: string }[]) {
     })),
   };
 }
+
+export function videoObject(opts: {
+  id: string;
+  name: string;
+  description: string;
+  uploadDate: Date | string;
+  duration?: string;
+}) {
+  const watchUrl = `https://www.youtube.com/watch?v=${opts.id}`;
+  const uploadDate =
+    opts.uploadDate instanceof Date ? opts.uploadDate.toISOString() : opts.uploadDate;
+  return {
+    '@type': 'VideoObject',
+    '@id': `${watchUrl}#video`,
+    name: opts.name,
+    description: opts.description,
+    thumbnailUrl: `https://i.ytimg.com/vi/${opts.id}/hqdefault.jpg`,
+    uploadDate,
+    contentUrl: watchUrl,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${opts.id}`,
+    ...(opts.duration ? { duration: opts.duration } : {}),
+  };
+}
+
