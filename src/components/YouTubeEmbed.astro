@@ -6,19 +6,52 @@ interface Props {
 
 const { id, title } = Astro.props;
 const safeId = encodeURIComponent(id);
+const watchUrl = `https://www.youtube.com/watch?v=${safeId}`;
+const thumbnailUrl = `https://i.ytimg.com/vi/${safeId}/hqdefault.jpg`;
 ---
 
 <figure class="video">
-  <iframe
-    src={`https://www.youtube-nocookie.com/embed/${safeId}`}
-    title={title}
-    width="560"
-    height="315"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allowfullscreen
-    loading="lazy"></iframe>
+  <div class="video-lite" data-youtube-id={safeId} data-youtube-title={title}>
+    <button type="button" class="video-lite-btn" aria-label={`Play video: ${title}`}>
+      <img
+        class="video-lite-poster"
+        src={thumbnailUrl}
+        alt=""
+        width="480"
+        height="360"
+        loading="lazy"
+      />
+      <span class="video-lite-icon" aria-hidden="true"></span>
+    </button>
+  </div>
   <figcaption>
-    <a href={`https://www.youtube.com/watch?v=${safeId}`} rel="noopener noreferrer">Watch this video on YouTube</a>
+    <a href={watchUrl} rel="noopener noreferrer">Watch this video on YouTube</a>
   </figcaption>
 </figure>
+
+<script>
+  function mountYouTubePlayer(root: HTMLElement) {
+    const id = root.dataset.youtubeId;
+    const title = root.dataset.youtubeTitle ?? 'YouTube video';
+    if (!id) return;
+
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1`;
+    iframe.title = title;
+    iframe.width = '560';
+    iframe.height = '315';
+    iframe.allow =
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    root.replaceChildren(iframe);
+  }
+
+  function enhanceLiteEmbed(root: HTMLElement) {
+    const button = root.querySelector('.video-lite-btn');
+    if (!button) return;
+    button.addEventListener('click', () => mountYouTubePlayer(root), { once: true });
+  }
+
+  document.querySelectorAll<HTMLElement>('.video-lite').forEach(enhanceLiteEmbed);
+</script>
