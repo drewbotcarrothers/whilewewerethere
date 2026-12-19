@@ -115,7 +115,7 @@ GitHub Actions (`.github/workflows/deploy.yml`) runs on every push to `main` and
 
 Pull requests build the site and do not update `deploy`. Hostinger should track `deploy`, not `main`, because `main` is the Astro source and `deploy` is the built site.
 
-`public/.htaccess` is copied into `dist/`. It redirects `www` to the apex domain, redirects HTTP to HTTPS, serves `404.html`, and prefers `index.html` over a leftover WordPress `index.php`.
+`public/.htaccess` is copied into `dist/`. It redirects `www` to the apex domain, redirects HTTP to HTTPS, permanently redirects `/blog/paris-florence-sorrento-rome-2013` and `/blog/paris-florence-sorrento-rome-2013/` to `/blog/paris-florence-sorrento-rome/`, serves `404.html`, and prefers `index.html` over a leftover WordPress `index.php`.
 
 ### Hostinger setup
 
