@@ -16,6 +16,9 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+
+  # Story URLs that used to include a year. Match with or without a trailing slash.
+  RewriteRule ^blog/paris-florence-sorrento-rome-2013/?$ /blog/paris-florence-sorrento-rome/ [R=301,L]
 </IfModule>
 
 <IfModule mod_headers.c>
