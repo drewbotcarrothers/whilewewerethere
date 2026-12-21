@@ -33,5 +33,6 @@ export const visited: VisitedPlace[] = [
   { name: 'Capri, Italy', lat: 40.5507, lng: 14.2426, link: '/blog/sorrento-amalfi-coast-positano-capri-itinerary/' },
   { name: 'Rome, Italy', lat: 41.9028, lng: 12.4964, link: '/blog/rome-and-vatican-city-3-day-itinerary/' },
   { name: 'Vatican City', lat: 41.9022, lng: 12.4539, link: '/blog/rome-and-vatican-city-3-day-itinerary/' },
+  { name: 'Playa Bávaro, Punta Cana, Dominican Republic', lat: 18.67, lng: -68.43, link: '/blog/punta-cana-bavaro-beach-all-inclusive-week/' },
   // Draft sample posts ("Sample Lake", "Sample Park") are not real places, so they are not pinned.
 ];
