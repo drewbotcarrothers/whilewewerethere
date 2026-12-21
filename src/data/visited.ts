@@ -34,5 +34,10 @@ export const visited: VisitedPlace[] = [
   { name: 'Rome, Italy', lat: 41.9028, lng: 12.4964, link: '/blog/rome-and-vatican-city-3-day-itinerary/' },
   { name: 'Vatican City', lat: 41.9022, lng: 12.4539, link: '/blog/rome-and-vatican-city-3-day-itinerary/' },
   { name: 'Playa Bávaro, Punta Cana, Dominican Republic', lat: 18.67, lng: -68.43, link: '/blog/punta-cana-bavaro-beach-all-inclusive-week/' },
+  { name: 'Miami, Florida', lat: 25.7617, lng: -80.1918, link: '/blog/liberty-of-the-seas-western-caribbean-cruise/' },
+  { name: 'Labadee, Haiti', lat: 19.7833, lng: -72.2444, link: '/blog/liberty-of-the-seas-western-caribbean-cruise/' },
+  { name: 'Montego Bay, Jamaica', lat: 18.4762, lng: -77.8939, link: '/blog/liberty-of-the-seas-western-caribbean-cruise/' },
+  { name: 'George Town, Grand Cayman', lat: 19.2869, lng: -81.3674, link: '/blog/liberty-of-the-seas-western-caribbean-cruise/' },
+  { name: 'Cozumel, Mexico', lat: 20.4230, lng: -86.9223, link: '/blog/liberty-of-the-seas-western-caribbean-cruise/' },
   // Draft sample posts ("Sample Lake", "Sample Park") are not real places, so they are not pinned.
 ];
