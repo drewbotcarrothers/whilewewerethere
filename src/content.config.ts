@@ -19,6 +19,15 @@ const blog = defineCollection({
         .string()
         .regex(/^[A-Za-z0-9_-]{11}$/, 'YouTube ids are 11 characters')
         .optional(),
+      /** Official YouTube upload time for VideoObject schema. Omit when unknown. */
+      youtubeUploadDate: z.coerce.date().optional(),
+      /** Optional video-specific description; the post description is used if this is omitted. */
+      youtubeDescription: z.string().optional(),
+      /** Optional ISO 8601 duration such as PT6M57S. */
+      youtubeDuration: z
+        .string()
+        .regex(/^PT(?!$)(?:\d+H)?(?:\d+M)?(?:\d+S)?$/, 'Use ISO 8601 duration, for example PT6M57S')
+        .optional(),
       draft: z.boolean().default(false),
       sample: z.boolean().default(false),
       /** In-body photos match the featured image width; text stays in the measure. */

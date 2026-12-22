@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { site } from '../config';
 import { url } from '../lib/paths';
 
-const description = 'How While We Were There handles email, analytics, YouTube embeds, and future ads, affiliate links, sponsorships, and downloads.';
+const description = 'How While We Were There handles email, analytics, Google Favorites, YouTube embeds, and future ads, affiliate links, sponsorships, and downloads.';
 ---
 
 <Base title="Privacy" description={description}>
@@ -11,7 +11,7 @@ const description = 'How While We Were There handles email, analytics, YouTube e
     <header class="page-hero">
       <p class="eyebrow">Privacy</p>
       <h1>Privacy policy</h1>
-      <p class="lede">Last updated 24 November 2026. This page describes how this website actually works. It is not legal advice.</p>
+      <p class="lede">Last updated 3 December 2026. This page describes how this website actually works. It is not legal advice.</p>
     </header>
     <div class="prose">
       <h2>Who we are</h2>
@@ -36,9 +36,13 @@ const description = 'How While We Were There handles email, analytics, YouTube e
       <p>
         You can opt out of Google Analytics by installing the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>. You can also block or delete cookies in your browser settings; that may affect how some parts of the web work for you.
       </p>
+      <h2>Google Favorites</h2>
+      <p>
+        Every page includes Google's Favorite button in the footer. It loads a script from news.google.com so you can add this site to your Google Search favorites. That script is provided by Google and is covered by <a href="https://policies.google.com/privacy">Google's privacy policy</a>.
+      </p>
       <h2>YouTube</h2>
       <p>
-        Story pages can embed a video with YouTube's privacy-enhanced player (youtube-nocookie.com). If you press play, YouTube may set cookies and receive your IP address under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. The header, footer, and posts also link to our channel. Following those links is a visit to YouTube.
+        When a story has a matching public video, the page shows a thumbnail first. YouTube's privacy-enhanced player (youtube-nocookie.com) loads only after you press play. If you press play, YouTube may set cookies and receive your IP address under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. The header, footer, and posts also link to our channel. Following those links is a visit to YouTube.
       </p>
       <h2>Ads</h2>
       <p>

@@ -6,7 +6,7 @@ import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 import { site, tripTypes } from '../../config';
 import { findDestination, getPosts, slugify, type BlogPost } from '../../lib/content';
-import { breadcrumb, graph } from '../../lib/seo';
+import { breadcrumb, graph, videoObject } from '../../lib/seo';
 import { url } from '../../lib/paths';
 import { render } from 'astro:content';
 
@@ -65,7 +65,22 @@ const faqNode = data.faqs?.length
     }
   : null;
 
-const structuredData = faqNode ? graph(posting, crumbs, faqNode) : graph(posting, crumbs);
+const videoNode =
+  data.youtubeId && data.youtubeUploadDate
+    ? videoObject({
+        id: data.youtubeId,
+        name: data.title,
+        description: data.youtubeDescription ?? data.description,
+        uploadDate: data.youtubeUploadDate,
+        duration: data.youtubeDuration,
+      })
+    : null;
+
+if (videoNode) {
+  posting.video = { '@id': videoNode['@id'] };
+}
+
+const structuredData = graph(posting, crumbs, ...(faqNode ? [faqNode] : []), ...(videoNode ? [videoNode] : []));
 ---
 
 <Base
