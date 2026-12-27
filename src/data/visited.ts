@@ -39,5 +39,12 @@ export const visited: VisitedPlace[] = [
   { name: 'Montego Bay, Jamaica', lat: 18.4762, lng: -77.8939, link: '/blog/montego-bay-jamaica-cruise-port-guide/' },
   { name: 'George Town, Grand Cayman', lat: 19.2869, lng: -81.3674, link: '/blog/grand-cayman-stingray-city-cruise-port-guide/' },
   { name: 'Cozumel, Mexico', lat: 20.4230, lng: -86.9223, link: '/blog/cozumel-mexico-cruise-port-guide/' },
+  { name: 'San Juan, Puerto Rico', lat: 18.4655, lng: -66.1057, link: '/blog/carnival-victory-southern-caribbean-cruise/' },
+  { name: 'St. Thomas, U.S. Virgin Islands', lat: 18.3419, lng: -64.9307, link: '/blog/st-thomas-magens-bay-cruise-port-guide/' },
+  { name: 'Dominica', lat: 15.3092, lng: -61.3794, link: '/blog/dominica-rainforest-waterfall-cruise-port-guide/' },
+  { name: 'Barbados', lat: 13.0969, lng: -59.6145, link: '/blog/barbados-island-tour-cruise-port-guide/' },
+  { name: 'St. Lucia', lat: 13.9094, lng: -60.9789, link: '/blog/st-lucia-pitons-boat-tour-cruise-port-guide/' },
+  { name: 'Antigua', lat: 17.1274, lng: -61.8468, link: '/blog/antigua-devils-bridge-long-bay-cruise-port-guide/' },
+  { name: 'St. Kitts', lat: 17.3026, lng: -62.7177, link: '/blog/st-kitts-island-tour-cruise-port-guide/' },
   // Draft sample posts ("Sample Lake", "Sample Park") are not real places, so they are not pinned.
 ];
