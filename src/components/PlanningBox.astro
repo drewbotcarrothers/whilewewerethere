@@ -1,0 +1,33 @@
+---
+export interface PlanningRow {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+interface Props {
+  title?: string;
+  items: PlanningRow[];
+  verdict?: string;
+}
+
+const { title = 'Planning snapshot', items, verdict } = Astro.props;
+---
+
+<aside class="planning-box" aria-label={title}>
+  <p class="planning-box-title">{title}</p>
+  <dl class="planning-box-list">
+    {
+      items.map((item) => (
+        <div class="planning-box-row">
+          <dt>{item.label}</dt>
+          <dd>
+            <strong>{item.value}</strong>
+            {item.note && <span class="planning-box-note"> — {item.note}</span>}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  {verdict && <p class="planning-box-verdict">{verdict}</p>}
+</aside>

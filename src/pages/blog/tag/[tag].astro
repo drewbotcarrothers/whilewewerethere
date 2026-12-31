@@ -16,7 +16,7 @@ const filters = storyFilters(all);
 const description = `Stories tagged ${tag.name}.`;
 ---
 
-<Base title={`Stories tagged ${tag.name}`} description={description}>
+<Base title={`Stories tagged ${tag.name}`} description={description} noindex={true}>
   <div class="container">
     <StoryListing
       eyebrow="Tag"

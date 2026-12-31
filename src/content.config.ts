@@ -7,8 +7,12 @@ const blog = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      /** Optional concise <title> override (<=60 chars) for higher SERP CTR while keeping a rich H1. */
+      seoTitle: z.string().optional(),
       description: z.string(),
       date: z.coerce.date(),
+      /** Optional last-updated date for dateModified JSON-LD, article:modified_time, and sitemap lastmod. */
+      updated: z.coerce.date().optional(),
       heroImage: image(),
       heroAlt: z.string(),
       destination: z.string(),
@@ -19,6 +23,8 @@ const blog = defineCollection({
         .string()
         .regex(/^[A-Za-z0-9_-]{11}$/, 'YouTube ids are 11 characters')
         .optional(),
+      /** Set true when the linked YouTube video is a vertical Short. */
+      youtubeIsShort: z.boolean().default(false),
       draft: z.boolean().default(false),
       sample: z.boolean().default(false),
       /** In-body photos match the featured image width; text stays in the measure. */

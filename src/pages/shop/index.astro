@@ -11,7 +11,7 @@ const products = await getProducts();
 const description = 'Digital guides from While We Were There. Buy buttons link to an external checkout. We do not take payment on this site.';
 ---
 
-<Base title="Guides" description={description}>
+<Base title="Guides" description={description} noindex={products.length === 0}>
   <div class="container">
     <header class="page-hero">
       <p class="eyebrow">Shop</p>

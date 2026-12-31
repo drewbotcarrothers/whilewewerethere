@@ -1,0 +1,48 @@
+---
+import { newsletter } from '../config';
+
+interface Props {
+  heading?: string;
+  description?: string;
+}
+
+const {
+  heading = newsletter.heading,
+  description = newsletter.description,
+} = Astro.props;
+
+const hasForm = newsletter.enabled && Boolean(newsletter.action);
+const hasLink = newsletter.enabled && !hasForm && Boolean(newsletter.subscribeUrl);
+---
+
+{
+  (hasForm || hasLink) && (
+    <aside class="newsletter-box" aria-labelledby="newsletter-heading">
+      <div class="newsletter-copy">
+        <p class="eyebrow">Email updates</p>
+        <h2 id="newsletter-heading">{heading}</h2>
+        <p>{description}</p>
+      </div>
+      {hasForm ? (
+        <form class="newsletter-form" method="post" action={newsletter.action}>
+          <label class="sr-only" for="newsletter-email">Email address</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            name={newsletter.emailFieldName}
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+          <button class="btn" type="submit">{newsletter.buttonLabel}</button>
+        </form>
+      ) : (
+        <p class="newsletter-action">
+          <a class="btn" href={newsletter.subscribeUrl} rel="noopener noreferrer" target="_blank">
+            {newsletter.buttonLabel}<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      )}
+    </aside>
+  )
+}

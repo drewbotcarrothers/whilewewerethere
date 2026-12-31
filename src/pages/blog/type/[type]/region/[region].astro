@@ -26,7 +26,7 @@ const filters = storyFilters(all, { type, region: regionSlug });
 const description = `${tripTypes[type].plural} from ${regionName}.`;
 ---
 
-<Base title={`${tripTypes[type].plural} in ${regionName}`} description={description} noindex={posts.length === 0}>
+<Base title={`${tripTypes[type].plural} in ${regionName}`} description={description} noindex={true}>
   <div class="container">
     <StoryListing
       eyebrow="Trip type and region"

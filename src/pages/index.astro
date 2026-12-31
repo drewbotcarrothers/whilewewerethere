@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import VisitedMap from '../components/VisitedMap.astro';
 import DestinationCard from '../components/DestinationCard.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
 import StoryCard from '../components/StoryCard.astro';
 import { family, site, tripTypes } from '../config';
 import { destinationsFrom, getPosts, videosFrom } from '../lib/content';
@@ -133,5 +134,6 @@ const description = site.description;
         )
       }
     </section>
+    <NewsletterSignup />
   </div>
 </Base>

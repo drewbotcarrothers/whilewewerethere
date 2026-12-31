@@ -3,6 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 import { site, tripTypes } from '../../config';
 import { findDestination, getPosts, slugify, type BlogPost } from '../../lib/content';
@@ -27,13 +28,16 @@ const canonicalPath = `/blog/${post.id}/`;
 const place = findDestination(posts, slugify(data.destination));
 const related = (place?.posts ?? []).filter((entry) => entry.id !== post.id).slice(0, 3);
 
+const modifiedDate = data.updated ?? data.date;
+const videoIdRef = data.youtubeId ? new URL(`${canonicalPath}#video`, site.url).href : undefined;
+
 const posting: Record<string, unknown> = {
   '@type': 'BlogPosting',
   '@id': new URL(`${canonicalPath}#article`, site.url).href,
   headline: data.title,
   description: data.description,
   datePublished: data.date.toISOString(),
-  dateModified: data.date.toISOString(),
+  dateModified: modifiedDate.toISOString(),
   author: { '@type': 'Person', name: 'Andrew' },
   publisher: { '@id': `${site.url}/#organization` },
   mainEntityOfPage: new URL(canonicalPath, site.url).href,
@@ -42,6 +46,7 @@ const posting: Record<string, unknown> = {
   keywords: data.tags.join(', '),
   inLanguage: 'en-CA',
   url: new URL(canonicalPath, site.url).href,
+  ...(videoIdRef ? { video: { '@id': videoIdRef } } : {}),
 };
 
 const crumbs = breadcrumb([
@@ -49,6 +54,25 @@ const crumbs = breadcrumb([
   { name: 'Stories', path: '/blog/' },
   { name: data.title, path: canonicalPath },
 ]);
+
+const videoNode = data.youtubeId
+  ? {
+      '@type': 'VideoObject',
+      '@id': videoIdRef,
+      name: data.title,
+      description: data.description,
+      thumbnailUrl: [
+        `https://i.ytimg.com/vi/${data.youtubeId}/maxresdefault.jpg`,
+        `https://i.ytimg.com/vi/${data.youtubeId}/hqdefault.jpg`,
+      ],
+      uploadDate: modifiedDate.toISOString(),
+      embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.youtubeId)}`,
+      contentUrl: data.youtubeIsShort
+        ? `https://www.youtube.com/shorts/${encodeURIComponent(data.youtubeId)}`
+        : `https://www.youtube.com/watch?v=${encodeURIComponent(data.youtubeId)}`,
+      publisher: { '@id': `${site.url}/#organization` },
+    }
+  : null;
 
 const faqNode = data.faqs?.length
   ? {
@@ -65,11 +89,12 @@ const faqNode = data.faqs?.length
     }
   : null;
 
-const structuredData = faqNode ? graph(posting, crumbs, faqNode) : graph(posting, crumbs);
+const extraNodes = [posting, crumbs, ...(videoNode ? [videoNode] : []), ...(faqNode ? [faqNode] : [])];
+const structuredData = graph(...extraNodes);
 ---
 
 <Base
-  title={data.title}
+  title={data.seoTitle ?? data.title}
   description={data.description}
   image={hero.src}
   imageAlt={data.heroAlt}
@@ -77,6 +102,7 @@ const structuredData = faqNode ? graph(posting, crumbs, faqNode) : graph(posting
   imageHeight={hero.attributes.height}
   ogType="article"
   published={data.date.toISOString()}
+  modified={modifiedDate.toISOString()}
   tags={data.tags}
   jsonLd={structuredData}
 >
@@ -120,7 +146,7 @@ const structuredData = faqNode ? graph(posting, crumbs, faqNode) : graph(posting
     <AffiliateDisclosure />
     {
       data.youtubeId ? (
-        <YouTubeEmbed id={data.youtubeId} title={`${data.title} on YouTube`} />
+        <YouTubeEmbed id={data.youtubeId} title={`${data.title} on YouTube`} isShort={data.youtubeIsShort} />
       ) : (
         <p>
           <a href={site.youtube} rel="noopener noreferrer">Watch our channel on YouTube</a>
@@ -150,6 +176,7 @@ const structuredData = faqNode ? graph(posting, crumbs, faqNode) : graph(posting
     <p>
       More from the family on <a href={site.youtube} rel="noopener noreferrer">YouTube {site.youtubeHandle}</a>.
     </p>
+    <NewsletterSignup />
     {
       data.tags.length > 0 && (
         <ul class="tag-list" aria-label="Tags">

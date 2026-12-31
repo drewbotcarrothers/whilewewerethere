@@ -70,6 +70,23 @@ export const monetization = {
 export const publishWorkWithUs = false;
 
 /**
+ * Newsletter / email capture configuration.
+ * Set `enabled: true` and provide either a static form POST endpoint (`action`, e.g. Kit,
+ * Buttondown, MailerLite) or a hosted `subscribeUrl` (e.g. Beehiiv / Substack / Kit landing page).
+ * Stays hidden while `enabled` is false so no unfinished form appears live.
+ */
+export const newsletter = {
+  enabled: false,
+  action: '',
+  emailFieldName: 'email',
+  subscribeUrl: '',
+  heading: 'Get new trip & Toronto family guides by email',
+  description:
+    'One short note when we publish a real trip guide, cruise port breakdown, or Toronto family outing. No spam, unsubscribe anytime.',
+  buttonLabel: 'Join the list',
+} as const;
+
+/**
  * Google Tag Manager container for this site. GA4 is configured inside GTM,
  * so leave ga4Id empty to avoid loading gtag.js twice.
  * Override with PUBLIC_GTM_ID if needed.
