@@ -1,0 +1,1 @@
+function i(t,o={}){if(typeof window>"u")return;const n={};for(const[a,e]of Object.entries(o))e!==void 0&&(n[a]=e);window.dataLayer=window.dataLayer||[],window.dataLayer.push({event:t,...n}),typeof window.gtag=="function"&&window.gtag("event",t,n)}export{i as t};
