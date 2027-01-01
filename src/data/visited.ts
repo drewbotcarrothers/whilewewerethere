@@ -20,10 +20,6 @@ export type VisitedPlace = {
 export const visited: VisitedPlace[] = [
   // Home base, from the site config (Toronto family journal).
   { name: 'Toronto, Canada (home)', lat: 43.6532, lng: -79.3832, kind: 'home' },
-  // UNCONFIRMED EXAMPLES: the old WordPress site had destination graphics for these two countries.
-  // Confirm with Andrew, then add a year and a link once a story exists. Pinned at country centre.
-  { name: 'Egypt', lat: 26.8206, lng: 30.8025 },
-  { name: 'Portugal', lat: 39.3999, lng: -8.2245 },
 
   { name: 'Paris, France', lat: 48.8566, lng: 2.3522, link: '/blog/paris-4-day-itinerary/' },
   { name: 'Florence, Italy', lat: 43.7696, lng: 11.2558, link: '/blog/florence-2-day-itinerary/' },

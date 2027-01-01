@@ -1,0 +1,209 @@
+---
+import StoryCard from './StoryCard.astro';
+import { type BlogPost } from '../lib/content';
+import { url } from '../lib/paths';
+
+interface Props {
+  posts: BlogPost[];
+  initialCount?: number;
+}
+
+const { posts, initialCount = 6 } = Astro.props;
+
+function categoriesFor(post: BlogPost): string[] {
+  const cats = new Set<string>(['all']);
+  const tagsLower = post.data.tags.map((t) => t.toLowerCase());
+  const regionLower = post.data.region.toLowerCase();
+
+  if (tagsLower.includes('cruise')) cats.add('cruise');
+  if (regionLower === 'europe') cats.add('europe');
+  if (post.data.youtubeId) cats.add('video');
+  if (
+    tagsLower.includes('beach') ||
+    tagsLower.includes('punta cana') ||
+    tagsLower.includes('labadee') ||
+    tagsLower.includes('st thomas') ||
+    tagsLower.includes('long bay')
+  ) {
+    cats.add('beach');
+  }
+  if (post.data.tripType === 'family-trip' || post.data.tripType === 'local' || regionLower === 'toronto' || regionLower === 'ontario') {
+    cats.add('family');
+  }
+  return [...cats];
+}
+
+const decorated = posts.map((post, index) => ({
+  post,
+  index,
+  cats: categoriesFor(post),
+}));
+
+const candidateFilters = [
+  { id: 'all', label: 'All guides' },
+  { id: 'family', label: 'Toronto & Family' },
+  { id: 'cruise', label: 'Caribbean Cruises' },
+  { id: 'europe', label: 'Europe Itineraries' },
+  { id: 'video', label: 'With Film' },
+  { id: 'beach', label: 'Beaches & Islands' },
+];
+
+const filters = candidateFilters
+  .map((f) => ({
+    ...f,
+    count: decorated.filter((item) => item.cats.includes(f.id)).length,
+  }))
+  .filter((f) => f.count > 0);
+---
+
+<section class="section home-explorer" id="explore-guides" aria-labelledby="explore-guides-heading">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Browse by mood or region</p>
+      <h2 id="explore-guides-heading">Explore our guides</h2>
+    </div>
+    <a href={url('/blog/')} data-ga-event="home_section_link" data-ga-label="all_stories">
+      View all {posts.length} stories
+    </a>
+  </div>
+
+  <div class="explorer-bar">
+    <div class="explorer-pills" role="group" aria-label="Filter trip guides">
+      {filters.map((f, idx) => (
+        <button
+          type="button"
+          class:list={['explorer-pill', idx === 0 && 'is-active']}
+          data-filter={f.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          <span>{f.label}</span>
+          <span class="explorer-pill-count">{f.count}</span>
+        </button>
+      ))}
+    </div>
+    <p class="explorer-status" id="explorer-status" aria-live="polite">
+      Showing {Math.min(initialCount, posts.length)} of {posts.length} guides
+    </p>
+  </div>
+
+  <ul class="card-grid cols-3 explorer-grid" data-initial-count={initialCount}>
+    {decorated.map(({ post, index, cats }) => (
+      <li
+        class:list={['explorer-item', index >= initialCount && 'is-hidden']}
+        data-cats={cats.join(' ')}
+        data-slug={post.id}
+        data-title={post.data.title}
+        data-pos={index + 1}
+      >
+        <StoryCard post={post} allPosts={posts} level="h3" />
+      </li>
+    ))}
+  </ul>
+
+  {posts.length > initialCount && (
+    <div class="explorer-more-wrap">
+      <button type="button" class="btn btn-secondary" id="explorer-more-btn">
+        Show all {posts.length} guides (+{posts.length - initialCount} more)
+      </button>
+    </div>
+  )}
+</section>
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  const section = document.querySelector<HTMLElement>('.home-explorer');
+  if (section) {
+    const pills = [...section.querySelectorAll<HTMLButtonElement>('.explorer-pill')];
+    const items = [...section.querySelectorAll<HTMLLIElement>('.explorer-item')];
+    const status = section.querySelector<HTMLElement>('#explorer-status');
+    const moreBtn = section.querySelector<HTMLButtonElement>('#explorer-more-btn');
+    const grid = section.querySelector<HTMLElement>('.explorer-grid');
+    const initialCount = Number(grid?.dataset.initialCount ?? '6');
+
+    let activeFilter = 'all';
+    let expanded = false;
+
+    function render(emitFilterEvent = false) {
+      const matching = items.filter((item) => {
+        const cats = (item.dataset.cats ?? '').split(' ');
+        return cats.includes(activeFilter);
+      });
+
+      const limit = expanded ? matching.length : initialCount;
+      let shown = 0;
+
+      items.forEach((item) => {
+        const isMatch = matching.includes(item);
+        if (isMatch && shown < limit) {
+          item.classList.remove('is-hidden');
+          shown += 1;
+        } else {
+          item.classList.add('is-hidden');
+        }
+      });
+
+      if (status) {
+        status.textContent = `Showing ${shown} of ${matching.length} ${matching.length === 1 ? 'guide' : 'guides'}`;
+      }
+
+      if (moreBtn) {
+        const remaining = matching.length - shown;
+        if (remaining > 0) {
+          moreBtn.hidden = false;
+          moreBtn.textContent = `Show all ${matching.length} guides (+${remaining} more)`;
+        } else {
+          moreBtn.hidden = true;
+        }
+      }
+
+      if (emitFilterEvent) {
+        trackEvent('home_filter_select', {
+          filter_category: activeFilter,
+          results_count: matching.length,
+        });
+      }
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const next = pill.dataset.filter ?? 'all';
+        if (next === activeFilter) return;
+        activeFilter = next;
+        expanded = false;
+        pills.forEach((p) => {
+          const on = p === pill;
+          p.classList.toggle('is-active', on);
+          p.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        render(true);
+      });
+    });
+
+    if (moreBtn) {
+      moreBtn.addEventListener('click', () => {
+        expanded = true;
+        render(false);
+        const visibleCount = items.filter((i) => !i.classList.contains('is-hidden')).length;
+        trackEvent('home_show_more_click', {
+          filter_category: activeFilter,
+          total_shown: visibleCount,
+        });
+      });
+    }
+
+    items.forEach((item) => {
+      item.addEventListener('click', (e) => {
+        const link = (e.target as HTMLElement | null)?.closest('a');
+        if (!link) return;
+        trackEvent('home_story_click', {
+          story_slug: item.dataset.slug ?? '',
+          story_title: item.dataset.title ?? '',
+          section: 'story_explorer',
+          filter_category: activeFilter,
+          position: Number(item.dataset.pos ?? '0'),
+        });
+      });
+    });
+  }
+</script>

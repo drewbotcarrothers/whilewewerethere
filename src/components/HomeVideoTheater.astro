@@ -1,0 +1,266 @@
+---
+import { getImage } from 'astro:assets';
+import { site } from '../config';
+import { type BlogPost } from '../lib/content';
+import { url } from '../lib/paths';
+
+interface Props {
+  videos: BlogPost[];
+}
+
+const { videos } = Astro.props;
+
+// Prefer full-length films first in the theater, followed by Shorts (up to 6 total).
+const ordered = [
+  ...videos.filter((p) => !p.data.youtubeIsShort),
+  ...videos.filter((p) => p.data.youtubeIsShort),
+].slice(0, 6);
+
+const items = await Promise.all(
+  ordered.map(async (post) => {
+    const poster = await getImage({
+      src: post.data.heroImage,
+      width: 960,
+      height: 540,
+      format: 'webp',
+    });
+    const thumb = await getImage({
+      src: post.data.heroImage,
+      width: 240,
+      height: 150,
+      format: 'webp',
+    });
+    return {
+      slug: post.id,
+      title: post.data.seoTitle ?? post.data.title,
+      fullTitle: post.data.title,
+      description: post.data.description,
+      destination: post.data.destination,
+      youtubeId: post.data.youtubeId!,
+      isShort: Boolean(post.data.youtubeIsShort),
+      href: url(`/blog/${post.id}/`),
+      posterSrc: poster.src,
+      thumbSrc: thumb.src,
+      alt: post.data.heroAlt,
+    };
+  }),
+);
+
+const first = items[0];
+---
+
+{first && (
+  <section class="band home-theater-band" id="video-theater" aria-labelledby="video-theater-heading">
+    <div class="container section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow theater-eyebrow">Watch &amp; read together</p>
+          <h2 id="video-theater-heading">Films paired with the full guide</h2>
+        </div>
+        <a
+          href={site.youtube}
+          rel="noopener noreferrer"
+          target="_blank"
+          data-ga-event="home_youtube_channel_click"
+          data-ga-label="video_theater_header"
+        >
+          YouTube {site.youtubeHandle}<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+      <p class="lede theater-lede">
+        Press play right here without leaving the page, then open the matching guide for maps, photos, and practical notes.
+      </p>
+
+      <div class="theater-layout" data-videos={JSON.stringify(items)}>
+        <div class="theater-stage">
+          <div class:list={['theater-frame', first.isShort && 'is-short']} id="theater-frame">
+            <button
+              type="button"
+              class="theater-poster-btn"
+              id="theater-play-btn"
+              aria-label={`Play video: ${first.title}`}
+            >
+              <img
+                id="theater-poster-img"
+                src={first.posterSrc}
+                alt={first.alt}
+                width="960"
+                height="540"
+                loading="lazy"
+              />
+              <span class="theater-scrim" aria-hidden="true"></span>
+              <span class="theater-play-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+              </span>
+              <span class="theater-format-pill" id="theater-format-pill">
+                {first.isShort ? 'YouTube Short' : 'Full Film'}
+              </span>
+            </button>
+          </div>
+
+          <div class="theater-details">
+            <p class="theater-meta" id="theater-destination">{first.destination}</p>
+            <h3 class="theater-title" id="theater-title">{first.title}</h3>
+            <p class="theater-desc" id="theater-desc">{first.description}</p>
+            <div class="theater-actions">
+              <a class="btn btn-gold" id="theater-guide-link" href={first.href}>
+                Read the full guide
+              </a>
+              <button type="button" class="btn btn-secondary" id="theater-inline-play">
+                Play film here
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="theater-playlist" aria-label="Choose a video">
+          <p class="theater-playlist-label">Up next ({items.length} films)</p>
+          <ul class="theater-list">
+            {items.map((item, idx) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={['theater-item', idx === 0 && 'is-active']}
+                  data-video-index={idx}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                >
+                  <span class="theater-thumb">
+                    <img src={item.thumbSrc} alt="" width="120" height="75" loading="lazy" />
+                    <span class="theater-thumb-play" aria-hidden="true">▶</span>
+                  </span>
+                  <span class="theater-item-copy">
+                    <span class="theater-item-tag">
+                      {item.destination} · {item.isShort ? 'Short' : 'Film'}
+                    </span>
+                    <span class="theater-item-title">{item.title}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  interface VideoItem {
+    slug: string;
+    title: string;
+    fullTitle: string;
+    description: string;
+    destination: string;
+    youtubeId: string;
+    isShort: boolean;
+    href: string;
+    posterSrc: string;
+    thumbSrc: string;
+    alt: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('.theater-layout');
+  if (root) {
+    const videos: VideoItem[] = JSON.parse(root.dataset.videos ?? '[]');
+    const frame = root.querySelector<HTMLElement>('#theater-frame');
+    const posterImg = root.querySelector<HTMLImageElement>('#theater-poster-img');
+    const playBtn = root.querySelector<HTMLButtonElement>('#theater-play-btn');
+    const inlinePlayBtn = root.querySelector<HTMLButtonElement>('#theater-inline-play');
+    const formatPill = root.querySelector<HTMLElement>('#theater-format-pill');
+    const destEl = root.querySelector<HTMLElement>('#theater-destination');
+    const titleEl = root.querySelector<HTMLElement>('#theater-title');
+    const descEl = root.querySelector<HTMLElement>('#theater-desc');
+    const guideLink = root.querySelector<HTMLAnchorElement>('#theater-guide-link');
+    const playlistBtns = [...root.querySelectorAll<HTMLButtonElement>('.theater-item')];
+
+    let activeIndex = 0;
+
+    function clearIframe() {
+      if (!frame || !playBtn) return;
+      const iframe = frame.querySelector('iframe');
+      if (iframe) iframe.remove();
+      playBtn.hidden = false;
+    }
+
+    function playActive(trigger: 'poster' | 'button') {
+      const item = videos[activeIndex];
+      if (!item || !frame || !playBtn) return;
+      clearIframe();
+      playBtn.hidden = true;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.youtubeId)}?autoplay=1&rel=0`;
+      iframe.title = `${item.fullTitle} on YouTube`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      iframe.className = 'theater-iframe';
+      frame.appendChild(iframe);
+
+      trackEvent('home_video_play', {
+        video_id: item.youtubeId,
+        story_slug: item.slug,
+        video_format: item.isShort ? 'short' : 'full_film',
+        trigger,
+      });
+    }
+
+    function selectVideo(index: number) {
+      const item = videos[index];
+      if (!item) return;
+      activeIndex = index;
+      clearIframe();
+
+      if (frame) frame.classList.toggle('is-short', item.isShort);
+      if (posterImg) {
+        posterImg.src = item.posterSrc;
+        posterImg.alt = item.alt;
+      }
+      if (playBtn) playBtn.setAttribute('aria-label', `Play video: ${item.title}`);
+      if (formatPill) formatPill.textContent = item.isShort ? 'YouTube Short' : 'Full Film';
+      if (destEl) destEl.textContent = item.destination;
+      if (titleEl) titleEl.textContent = item.title;
+      if (descEl) descEl.textContent = item.description;
+      if (guideLink) guideLink.href = item.href;
+
+      playlistBtns.forEach((btn, i) => {
+        const active = i === index;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      trackEvent('home_video_select', {
+        video_id: item.youtubeId,
+        story_slug: item.slug,
+        video_format: item.isShort ? 'short' : 'full_film',
+        playlist_position: index + 1,
+      });
+    }
+
+    playBtn?.addEventListener('click', () => playActive('poster'));
+    inlinePlayBtn?.addEventListener('click', () => playActive('button'));
+
+    guideLink?.addEventListener('click', () => {
+      const item = videos[activeIndex];
+      if (!item) return;
+      trackEvent('home_video_guide_click', {
+        story_slug: item.slug,
+        video_id: item.youtubeId,
+      });
+    });
+
+    playlistBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.videoIndex ?? '0');
+        if (idx === activeIndex) {
+          playActive('poster');
+        } else {
+          selectVideo(idx);
+        }
+      });
+    });
+  }
+</script>

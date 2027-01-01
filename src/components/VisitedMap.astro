@@ -13,7 +13,11 @@ const places = visited.map((p) => ({ ...p, link: p.link ? fileUrl(p.link) : unde
     {places.map((p) => (
       <li>
         <span class:list={['visited-dot', p.kind === 'home' && 'is-home']} aria-hidden="true"></span>
-        {p.link ? <a href={p.link}>{p.name}</a> : <span>{p.name}</span>}
+        {p.link ? (
+          <a href={p.link} data-map-place={p.name}>{p.name}</a>
+        ) : (
+          <span>{p.name}</span>
+        )}
         {p.year && <span class="visited-year"> · {p.year}</span>}
       </li>
     ))}
@@ -21,7 +25,19 @@ const places = visited.map((p) => ({ ...p, link: p.link ? fileUrl(p.link) : unde
 </section>
 
 <script>
+  import { trackEvent } from '../lib/analytics';
+
   const el = document.querySelector<HTMLElement>('.visited-map');
+  document.querySelectorAll<HTMLAnchorElement>('.visited-list a[data-map-place]').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('home_map_interact', {
+        place_name: link.dataset.mapPlace ?? link.textContent?.trim() ?? '',
+        interaction_type: 'place_list_click',
+        target_url: link.getAttribute('href') ?? '',
+      });
+    });
+  });
+
   async function init() {
     if (!el || el.dataset.ready) return;
     el.dataset.ready = '1';
@@ -43,6 +59,13 @@ const places = visited.map((p) => ({ ...p, link: p.link ? fileUrl(p.link) : unde
       const name = esc(p.name) + (p.year ? ` <span>(${p.year})</span>` : '');
       m.bindPopup(p.link ? `<a href="${esc(p.link)}">${name}</a>` : `<strong>${name}</strong>`);
       m.bindTooltip(esc(p.name));
+      m.on('click', () => {
+        trackEvent('home_map_interact', {
+          place_name: p.name,
+          interaction_type: 'pin_click',
+          target_url: p.link ?? '',
+        });
+      });
     }
   }
   if (el) {

@@ -1,139 +1,389 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import VisitedMap from '../components/VisitedMap.astro';
-import DestinationCard from '../components/DestinationCard.astro';
+import HomeStoryExplorer from '../components/HomeStoryExplorer.astro';
+import HomeVideoTheater from '../components/HomeVideoTheater.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
-import StoryCard from '../components/StoryCard.astro';
-import { family, site, tripTypes } from '../config';
-import { destinationsFrom, getPosts, videosFrom } from '../lib/content';
+import VisitedMap from '../components/VisitedMap.astro';
+import { family, site } from '../config';
+import { visited } from '../data/visited';
+import { getPosts, videosFrom, type BlogPost } from '../lib/content';
 import { url } from '../lib/paths';
 
 const posts = await getPosts();
-const latest = posts.slice(0, 3);
-const videos = videosFrom(posts).slice(0, 3);
-const places = destinationsFrom(posts).slice(0, 6);
+const videos = videosFrom(posts);
+const byId = new Map<string, BlogPost>(posts.map((p) => [p.id, p]));
+
+const heroFeature =
+  byId.get('grand-cayman-stingray-city-cruise-port-guide') ??
+  byId.get('sorrento-amalfi-coast-positano-capri-itinerary') ??
+  posts[0];
+
+const heroQuickPicks = [
+  {
+    post: byId.get('paris-florence-sorrento-rome'),
+    kicker: '6-part Europe route',
+    shortTitle: 'Paris to Rome in 2 weeks',
+  },
+  {
+    post: byId.get('carnival-victory-southern-caribbean-cruise'),
+    kicker: '7-part cruise guide',
+    shortTitle: 'Southern Caribbean: 6 ports',
+  },
+].filter((item): item is { post: BlogPost; kicker: string; shortTitle: string } => Boolean(item.post));
+
+const tripSeries = [
+  {
+    id: 'southern-caribbean',
+    eyebrow: '7-part cruise series',
+    title: 'Southern Caribbean from San Juan',
+    summary:
+      'Six islands in eight days: Magens Bay overlooks, Dominica rainforest waterfalls, Barbados monkeys, a private Pitons boat tour, Devil’s Bridge, and St. Kitts.',
+    leadPost: byId.get('carnival-victory-southern-caribbean-cruise'),
+    stops: [
+      { label: 'Full overview', href: '/blog/carnival-victory-southern-caribbean-cruise/' },
+      { label: 'St. Thomas', href: '/blog/st-thomas-magens-bay-cruise-port-guide/' },
+      { label: 'Dominica', href: '/blog/dominica-rainforest-waterfall-cruise-port-guide/' },
+      { label: 'St. Lucia', href: '/blog/st-lucia-pitons-boat-tour-cruise-port-guide/' },
+      { label: 'Antigua', href: '/blog/antigua-devils-bridge-long-bay-cruise-port-guide/' },
+    ],
+    cta: 'Start the 7-part cruise guide',
+  },
+  {
+    id: 'western-caribbean',
+    eyebrow: '5-part cruise series',
+    title: 'Western Caribbean First Cruise',
+    summary:
+      'Seven nights from PortMiami on Liberty of the Seas — private beach day in Labadee, Montego Bay craft market, holding stingrays at Stingray City, and Cozumel.',
+    leadPost: byId.get('liberty-of-the-seas-western-caribbean-cruise'),
+    stops: [
+      { label: 'Full overview', href: '/blog/liberty-of-the-seas-western-caribbean-cruise/' },
+      { label: 'Labadee', href: '/blog/labadee-haiti-cruise-port-guide/' },
+      { label: 'Montego Bay', href: '/blog/montego-bay-jamaica-cruise-port-guide/' },
+      { label: 'Stingray City', href: '/blog/grand-cayman-stingray-city-cruise-port-guide/' },
+      { label: 'Cozumel', href: '/blog/cozumel-mexico-cruise-port-guide/' },
+    ],
+    cta: 'Read the 5-part cruise series',
+  },
+  {
+    id: 'paris-to-rome',
+    eyebrow: '6-part Europe itinerary',
+    title: 'Paris to Rome in Two Weeks',
+    summary:
+      'Rainy walks in Paris, Versailles, Florence’s Duomo, four days on the Amalfi Coast and Capri, a morning at Pompeii, and three days across Rome and Vatican City.',
+    leadPost: byId.get('sorrento-amalfi-coast-positano-capri-itinerary') ?? byId.get('paris-florence-sorrento-rome'),
+    overviewHref: '/blog/paris-florence-sorrento-rome/',
+    stops: [
+      { label: 'Full route', href: '/blog/paris-florence-sorrento-rome/' },
+      { label: 'Paris (4 days)', href: '/blog/paris-4-day-itinerary/' },
+      { label: 'Florence (2 days)', href: '/blog/florence-2-day-itinerary/' },
+      { label: 'Amalfi & Capri', href: '/blog/sorrento-amalfi-coast-positano-capri-itinerary/' },
+      { label: 'Rome & Vatican', href: '/blog/rome-and-vatican-city-3-day-itinerary/' },
+    ],
+    cta: 'Follow the 6-part Europe route',
+  },
+].filter((s) => Boolean(s.leadPost));
+
+const visitedPlacesCount = visited.filter((p) => p.kind !== 'home').length;
 const description = site.description;
 ---
 
 <Base title={site.name} description={description}>
   <div class="container">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Toronto family journal</p>
-        <h1>The days we don't want to forget.</h1>
+    <section class="home-hero" aria-labelledby="home-hero-title">
+      <div class="home-hero-copy">
+        <p class="eyebrow">Toronto travel journal · First-hand guides</p>
+        <h1 id="home-hero-title">Real trips, honest guides, and the films we brought home.</h1>
         <p class="lede">
-          Andrew, Michelle, Harrison, Sullivan, and Maeve share the family trips and the close-to-home days.
-          A story goes up here after we have been there. When we film it, the video lives on YouTube and the two point at each other.
+          Andrew, Michelle, Harrison, Sullivan, and Maeve write up port-by-port cruise reviews, walkable Europe itineraries,
+          and days close to home. Every story is written after we have actually been there.
         </p>
         <div class="hero-actions">
-          <a class="btn" href={url('/blog/')}>Read the stories</a>
-          <a class="btn btn-secondary" href={site.youtube} rel="noopener noreferrer" target="_blank">
-            Watch on YouTube<span class="sr-only"> (opens in a new tab)</span>
+          <a
+            class="btn"
+            href="#explore-guides"
+            data-ga-event="home_hero_click"
+            data-ga-label="explore_guides_cta"
+            data-ga-section="hero"
+          >
+            Explore trip guides
+          </a>
+          <a
+            class="btn btn-secondary"
+            href="#video-theater"
+            data-ga-event="home_hero_click"
+            data-ga-label="watch_films_cta"
+            data-ga-section="hero"
+          >
+            Watch our films
           </a>
         </div>
-        <ul class="family-row" aria-label="Our family">
-          {family.map((person) => <li>{person.name}</li>)}
-        </ul>
-      </div>
-      <VisitedMap />
-    </section>
-
-    <section class="section" aria-labelledby="latest-stories">
-      <div class="section-head">
-        <h2 id="latest-stories">Latest stories</h2>
-        <a href={url('/blog/')}>All stories</a>
-      </div>
-      {
-        latest.length > 0 ? (
-          <ul class="card-grid cols-3">
-            {latest.map((post) => (
-              <li>
-                <StoryCard post={post} allPosts={posts} level="h3" />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div class="empty">
-            <p>
-              No stories are published yet. When we get home from a trip or a day out, the write-up will land here.
-              We don't post places we haven't been.
-            </p>
+        <dl class="hero-stats" aria-label="Journal overview">
+          <div>
+            <dt>Published guides</dt>
+            <dd>{posts.length}</dd>
           </div>
-        )
-      }
-    </section>
-  </div>
+          <div>
+            <dt>Places mapped</dt>
+            <dd>{visitedPlacesCount}</dd>
+          </div>
+          <div>
+            <dt>Paired films</dt>
+            <dd>{videos.length}</dd>
+          </div>
+        </dl>
+      </div>
 
-  <section class="band" aria-labelledby="latest-videos">
-    <div class="container section">
+      {heroFeature && (
+        <div class="home-hero-showcase">
+          <article class="hero-feature-card">
+            <a
+              class="hero-feature-link"
+              href={url(`/blog/${heroFeature.id}/`)}
+              data-ga-event="home_story_click"
+              data-ga-label={heroFeature.id}
+              data-ga-title={heroFeature.data.title}
+              data-ga-section="hero_feature"
+            >
+              <Image
+                src={heroFeature.data.heroImage}
+                alt={heroFeature.data.heroAlt}
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 960px) 46vw, 100vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+              <div class="hero-feature-overlay">
+                <p class="hero-feature-kicker">Featured highlight · {heroFeature.data.destination}</p>
+                <h2>{heroFeature.data.seoTitle ?? heroFeature.data.title}</h2>
+                <span class="hero-feature-cta">Read the guide →</span>
+              </div>
+            </a>
+          </article>
+
+          {heroQuickPicks.length > 0 && (
+            <div class="hero-quick-grid">
+              {heroQuickPicks.map((pick, idx) => (
+                <a
+                  class="hero-quick-card"
+                  href={url(`/blog/${pick.post.id}/`)}
+                  data-ga-event="home_story_click"
+                  data-ga-label={pick.post.id}
+                  data-ga-title={pick.post.data.title}
+                  data-ga-section="hero_quick_pick"
+                  data-ga-position={String(idx + 1)}
+                >
+                  <div class="hero-quick-media">
+                    <Image
+                      src={pick.post.data.heroImage}
+                      alt={pick.post.data.heroAlt}
+                      width={440}
+                      height={260}
+                      loading="eager"
+                    />
+                  </div>
+                  <div class="hero-quick-copy">
+                    <span class="hero-quick-kicker">{pick.kicker}</span>
+                    <strong>{pick.shortTitle}</strong>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+
+    <section class="section home-series" id="trip-series" aria-labelledby="trip-series-heading">
       <div class="section-head">
-        <h2 id="latest-videos">Latest videos</h2>
-        <a href={site.youtube} rel="noopener noreferrer" target="_blank">
-          {site.youtubeHandle}<span class="sr-only"> (opens in a new tab)</span>
+        <div>
+          <p class="eyebrow">Multi-part itineraries</p>
+          <h2 id="trip-series-heading">Start with a complete trip</h2>
+        </div>
+        <a href={url('/destinations/')} data-ga-event="home_section_link" data-ga-label="all_destinations">
+          All destinations
         </a>
       </div>
-      <p class="lede">
-        Each film belongs to a day. When a story has a video, it shows up here and plays on the post itself.
-      </p>
-      {
-        videos.length > 0 ? (
-          <ul class="card-grid cols-3">
-            {videos.map((post) => (
-              <li>
-                <article class="video-card">
-                  <a class="stretch" href={url(`/blog/${post.id}/`)}>
-                    <div class="card-media">
-                      <Image src={post.data.heroImage} alt="" width={640} height={400} loading="lazy" />
-                    </div>
-                    <p class="meta">
-                      <span class="chip" data-type={post.data.tripType}>{tripTypes[post.data.tripType].label}</span>
-                    </p>
-                    <h3>{post.data.title}</h3>
-                    <p class="card-copy">Watch the film on this story.</p>
-                  </a>
-                </article>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div class="empty">
-            <p>The channel is open. Videos will be linked from here as soon as a published story includes one.</p>
-            <p>
-              <a class="btn btn-gold" href={site.youtube} rel="noopener noreferrer" target="_blank">
-                Visit the YouTube channel<span class="sr-only"> (opens in a new tab)</span>
+
+      <div class="series-grid">
+        {tripSeries.map((series) => {
+          const lead = series.leadPost!;
+          const mainHref = url(series.overviewHref ?? `/blog/${lead.id}/`);
+          return (
+            <article class="series-card">
+              <a
+                class="series-media-link"
+                href={mainHref}
+                data-ga-event="home_trip_series_click"
+                data-ga-label={series.id}
+                data-ga-section="trip_series"
+              >
+                <Image
+                  src={lead.data.heroImage}
+                  alt={lead.data.heroAlt}
+                  width={680}
+                  height={420}
+                  loading="lazy"
+                />
+                <span class="series-badge">{series.eyebrow}</span>
               </a>
-            </p>
-          </div>
-        )
-      }
-    </div>
-  </section>
+              <div class="series-body">
+                <h3>
+                  <a
+                    href={mainHref}
+                    data-ga-event="home_trip_series_click"
+                    data-ga-label={series.id}
+                    data-ga-section="trip_series"
+                  >
+                    {series.title}
+                  </a>
+                </h3>
+                <p class="series-summary">{series.summary}</p>
+                <ul class="series-stops" aria-label={`Stops in ${series.title}`}>
+                  {series.stops.map((stop) => (
+                    <li>
+                      <a
+                        href={url(stop.href)}
+                        data-ga-event="home_trip_series_stop_click"
+                        data-ga-label={`${series.id}:${stop.label}`}
+                        data-ga-section="trip_series"
+                      >
+                        {stop.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  class="series-cta"
+                  href={mainHref}
+                  data-ga-event="home_trip_series_click"
+                  data-ga-label={series.id}
+                  data-ga-section="trip_series"
+                >
+                  {series.cta} →
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <HomeStoryExplorer posts={posts} initialCount={6} />
+  </div>
+
+  <HomeVideoTheater videos={videos} />
 
   <div class="container">
-    <section class="section" aria-labelledby="featured-places">
-      <div class="section-head">
-        <h2 id="featured-places">Featured destinations</h2>
-        <a href={url('/destinations/')}>All destinations</a>
-      </div>
-      {
-        places.length > 0 ? (
-          <ul class="card-grid cols-3">
-            {places.map((place) => (
-              <li>
-                <DestinationCard place={place} allPosts={posts} level="h3" />
-              </li>
-            ))}
+    <section class="section home-discovery" id="where-weve-been" aria-labelledby="discovery-heading">
+      <div class="discovery-grid">
+        <div class="discovery-map">
+          <p class="eyebrow">Interactive route map</p>
+          <h2 id="discovery-heading" class="sr-only">Places we have been and who we are</h2>
+          <VisitedMap />
+        </div>
+
+        <aside class="family-trust-card" aria-labelledby="family-trust-heading">
+          <p class="eyebrow">Behind the journal</p>
+          <h2 id="family-trust-heading">Five of us, based in Toronto.</h2>
+          <p>
+            Every guide on this site comes from our own camera roll and notebook. We use first names only, skip
+            places we haven’t visited, and link each story directly to its film when we shot one.
+          </p>
+          <ul class="family-row" aria-label="Our family">
+            {family.map((person) => <li>{person.name}</li>)}
           </ul>
-        ) : (
-          <div class="empty">
-            <p>
-              Destination pages are built from published stories. The first place we write up will show here, and later visits to the same place will collect beside it.
-            </p>
+          <div class="trust-links">
+            <a
+              class="btn btn-secondary"
+              href={url('/about/')}
+              data-ga-event="home_about_click"
+              data-ga-label="about_us"
+              data-ga-section="family_card"
+            >
+              Meet the family
+            </a>
+            <a
+              href={url('/faq/')}
+              data-ga-event="home_about_click"
+              data-ga-label="faq"
+              data-ga-section="family_card"
+            >
+              How we travel &amp; FAQ →
+            </a>
           </div>
-        )
-      }
+        </aside>
+      </div>
     </section>
+
     <NewsletterSignup />
   </div>
 </Base>
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  // 1. Declarative click tracking for homepage CTAs, series, hero cards, and navigation links
+  document.addEventListener('click', (event) => {
+    const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-ga-event]');
+    if (!target) return;
+    const eventName = target.dataset.gaEvent;
+    if (!eventName) return;
+    trackEvent(eventName, {
+      label: target.dataset.gaLabel,
+      story_title: target.dataset.gaTitle,
+      section: target.dataset.gaSection,
+      position: target.dataset.gaPosition ? Number(target.dataset.gaPosition) : undefined,
+      target_url: target.getAttribute('href') ?? undefined,
+    });
+  });
+
+  // 2. Scroll depth milestones (25%, 50%, 75%, 90%) — fired once per milestone
+  const milestones = [25, 50, 75, 90];
+  const firedScroll = new Set<number>();
+  let scrollTicking = false;
+
+  function checkScroll() {
+    scrollTicking = false;
+    const doc = document.documentElement;
+    const scrollable = doc.scrollHeight - window.innerHeight;
+    if (scrollable <= 0) return;
+    const pct = Math.round((window.scrollY / scrollable) * 100);
+    for (const m of milestones) {
+      if (pct >= m && !firedScroll.has(m)) {
+        firedScroll.add(m);
+        trackEvent('home_scroll_milestone', { percent_scrolled: m });
+      }
+    }
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollTicking && firedScroll.size < milestones.length) {
+        scrollTicking = true;
+        window.requestAnimationFrame(checkScroll);
+      }
+    },
+    { passive: true },
+  );
+
+  // 3. Visible engaged-time milestones (15s, 30s, 60s) — counts only while tab is active
+  const timeMilestones = [15, 30, 60];
+  const firedTime = new Set<number>();
+  let visibleSeconds = 0;
+
+  const timer = window.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    visibleSeconds += 1;
+    for (const sec of timeMilestones) {
+      if (visibleSeconds >= sec && !firedTime.has(sec)) {
+        firedTime.add(sec);
+        trackEvent('home_engaged_time', { engaged_seconds: sec });
+      }
+    }
+    if (firedTime.size === timeMilestones.length) {
+      window.clearInterval(timer);
+    }
+  }, 1000);
+</script>
