@@ -35,6 +35,7 @@ faqs:
 
 import { Image } from 'astro:assets';
 import Note from '../../components/Note.astro';
+import PlanningBox from '../../components/PlanningBox.astro';
 import QuickFacts from '../../components/QuickFacts.astro';
 import TripRouteMap from '../../components/TripRouteMap.astro';
 import TripSeriesNav from '../../components/TripSeriesNav.astro';
@@ -68,6 +69,17 @@ This was an 8-day Southern Caribbean round trip on Carnival Victory, starting an
 <Note title="Ship update">
   We sailed this route when the ship was called <strong>Carnival Victory</strong>. Following a major refit in 2021, Carnival renamed the vessel <strong>Carnival Radiance</strong> and repositioned it to Long Beach, California. Other Carnival and Royal Caribbean ships still sail similar Southern Caribbean itineraries out of San Juan, and the six port guides below remain focused on the islands themselves.
 </Note>
+
+<PlanningBox
+  title="Route planning snapshot"
+  items={[
+    { label: 'Embarkation port', value: 'San Juan, Puerto Rico', note: 'Old San Juan harbour with views of the stone fort at sail-away' },
+    { label: 'Itinerary pace', value: 'Port-heavy (6 islands in 8 days)', note: 'Minimal sea days — plan for active mornings ashore' },
+    { label: 'Top excursion pick', value: 'Private boat tour under the Pitons (St. Lucia)', note: 'Plus rainforest waterfalls in Dominica' },
+    { label: 'Best beach day', value: 'Magens Bay, St. Thomas', note: 'Clear, calm water after harbour overlooks' },
+  ]}
+  verdict="Choose a San Juan Southern Caribbean route over a Western Caribbean cruise when you want more islands and adventurous excursions (rainforests, Pitons, coastal drives) rather than extra sea days."
+/>
 
 <TripRouteMap stops={carnivalVictorySouthernCaribbeanStops} heading="The route" />
 

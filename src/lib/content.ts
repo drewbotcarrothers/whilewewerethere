@@ -242,20 +242,25 @@ export interface TripSeriesLink {
 
 export function tripSeriesFor(post: BlogPost, allPosts: BlogPost[]): TripSeriesLink | undefined {
   const body = post.body ?? '';
-  const blogRefs = [...body.matchAll(/\/blog\/([a-z0-9-]+)\//g)].map((m) => m[1]);
   const hasSeriesNav = body.includes('<TripSeriesNav');
 
   if (hasSeriesNav) {
-    for (const refId of blogRefs) {
-      if (refId === post.id) continue;
-      const target = allPosts.find((candidate) => candidate.id === refId);
-      if (target && !(target.body ?? '').includes('<TripSeriesNav')) {
-        return {
-          name: target.data.title.split(':')[0].trim(),
-          href: url(`/blog/${target.id}/`),
-          isOverview: false,
-        };
-      }
+    const overviewMatch = body.match(/<TripSeriesNav[\s\S]*?overviewHref=["']\/blog\/([a-z0-9-]+)\/["']/);
+    const overviewId = overviewMatch?.[1] ?? 'paris-florence-sorrento-rome';
+    if (overviewId === post.id) {
+      return {
+        name: post.data.title.split(':')[0].trim(),
+        href: url(`/blog/${post.id}/`),
+        isOverview: true,
+      };
+    }
+    const target = allPosts.find((candidate) => candidate.id === overviewId);
+    if (target) {
+      return {
+        name: target.data.title.split(':')[0].trim(),
+        href: url(`/blog/${target.id}/`),
+        isOverview: false,
+      };
     }
   }
 
@@ -275,3 +280,63 @@ export function tripSeriesFor(post: BlogPost, allPosts: BlogPost[]): TripSeriesL
 
   return undefined;
 }
+
+export interface ReadingStats {
+  minutes: number;
+  photos: number;
+}
+
+export function readingStatsFor(post: BlogPost): ReadingStats {
+  const raw = post.body ?? '';
+  // Strip MDX imports, JSX tags, and markdown punctuation for accurate prose word count.
+  const prose = raw
+    .replace(/^import\s.+$/gm, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[#*_`[\]()]/g, ' ');
+  const words = (prose.match(/\b[\w'-]+\b/g) ?? []).length;
+  const minutes = Math.max(2, Math.round(words / 220));
+  const inlinePhotos = (raw.match(/<Image\b|!\[[^\]]*\]\(/g) ?? []).length;
+  return {
+    minutes,
+    photos: inlinePhotos + 1, // include heroImage
+  };
+}
+
+export function relatedPostsFor(post: BlogPost, allPosts: BlogPost[], count = 3): {
+  heading: string;
+  posts: BlogPost[];
+} {
+  const destSlug = slugify(post.data.destination);
+  const regionSlug = slugify(post.data.region);
+  const tagSet = new Set(post.data.tags.map((t) => t.toLowerCase()));
+
+  const scored = allPosts
+    .filter((candidate) => candidate.id !== post.id)
+    .map((candidate) => {
+      let score = 0;
+      const sameDest = slugify(candidate.data.destination) === destSlug;
+      const sameRegion = slugify(candidate.data.region) === regionSlug;
+      if (sameDest) score += 12;
+      if (sameRegion) score += 6;
+      for (const tag of candidate.data.tags) {
+        if (tagSet.has(tag.toLowerCase())) score += 2;
+      }
+      if (candidate.data.youtubeId) score += 1;
+      return { candidate, score, sameDest, sameRegion };
+    })
+    .sort((a, b) => b.score - a.score || b.candidate.data.date.valueOf() - a.candidate.data.date.valueOf());
+
+  const picked = scored.slice(0, count);
+  const sameDestCount = picked.filter((item) => item.sameDest).length;
+  const sameRegionCount = picked.filter((item) => item.sameRegion).length;
+
+  let heading = 'Keep exploring';
+  if (sameDestCount >= 2) heading = `More from ${post.data.destination}`;
+  else if (sameRegionCount >= 2) heading = `More from ${post.data.region}`;
+
+  return {
+    heading,
+    posts: picked.map((item) => item.candidate),
+  };
+}
+

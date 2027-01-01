@@ -4,9 +4,16 @@ import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import StoryCard from '../../components/StoryCard.astro';
 import YouTubeEmbed from '../../components/YouTubeEmbed.astro';
 import { site, tripTypes } from '../../config';
-import { findDestination, getPosts, slugify, type BlogPost } from '../../lib/content';
+import {
+  getPosts,
+  readingStatsFor,
+  relatedPostsFor,
+  slugify,
+  type BlogPost,
+} from '../../lib/content';
 import { breadcrumb, graph } from '../../lib/seo';
 import { url } from '../../lib/paths';
 import { render } from 'astro:content';
@@ -22,11 +29,26 @@ const post = posts.find((entry) => entry.id === slug);
 if (!post) throw new Error(`Missing story: ${slug}`);
 
 const data = post.data;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const hero = await getImage({ src: data.heroImage, width: 1200, height: 675, format: 'jpeg' });
+const videoPoster = data.youtubeId
+  ? await getImage({ src: data.heroImage, width: 960, height: 540, format: 'webp' })
+  : null;
 const canonicalPath = `/blog/${post.id}/`;
-const place = findDestination(posts, slugify(data.destination));
-const related = (place?.posts ?? []).filter((entry) => entry.id !== post.id).slice(0, 3);
+const canonicalUrl = new URL(canonicalPath, site.url).href;
+const heroAbsUrl = new URL(hero.src, site.url).href;
+const stats = readingStatsFor(post);
+const relatedGroup = relatedPostsFor(post, posts, 3);
+
+const tocItems = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+  ...(data.faqs && data.faqs.length > 0
+    ? [{ slug: 'post-faq-heading', text: 'Frequently asked questions' }]
+    : []),
+];
+
+const pinterestHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(canonicalUrl)}&media=${encodeURIComponent(heroAbsUrl)}&description=${encodeURIComponent(`${data.seoTitle ?? data.title} — ${data.description}`)}`;
+const emailShareHref = `mailto:?subject=${encodeURIComponent(data.title)}&body=${encodeURIComponent(`${data.description}\n\n${canonicalUrl}`)}`;
 
 const modifiedDate = data.updated ?? data.date;
 const videoIdRef = data.youtubeId ? new URL(`${canonicalPath}#video`, site.url).href : undefined;
@@ -40,12 +62,12 @@ const posting: Record<string, unknown> = {
   dateModified: modifiedDate.toISOString(),
   author: { '@type': 'Person', name: 'Andrew' },
   publisher: { '@id': `${site.url}/#organization` },
-  mainEntityOfPage: new URL(canonicalPath, site.url).href,
-  image: new URL(hero.src, site.url).href,
+  mainEntityOfPage: canonicalUrl,
+  image: heroAbsUrl,
   articleSection: tripTypes[data.tripType].label,
   keywords: data.tags.join(', '),
   inLanguage: 'en-CA',
-  url: new URL(canonicalPath, site.url).href,
+  url: canonicalUrl,
   ...(videoIdRef ? { video: { '@id': videoIdRef } } : {}),
 };
 
@@ -106,7 +128,18 @@ const structuredData = graph(...extraNodes);
   tags={data.tags}
   jsonLd={structuredData}
 >
-  <article class:list={['container', 'post-layout', data.heroWidthPhotos && 'post-hero-width-photos']}>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
+
+  <article
+    class:list={['container', 'post-layout', data.heroWidthPhotos && 'post-hero-width-photos']}
+    data-story-article
+    data-story-slug={post.id}
+    data-story-title={data.title}
+    data-story-destination={data.destination}
+    data-story-region={data.region}
+  >
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol>
         <li><a href={url('/')}>Home</a></li>
@@ -118,13 +151,22 @@ const structuredData = graph(...extraNodes);
       <p class="meta">
         <a class="chip" data-type={data.tripType} href={url(`/blog/type/${data.tripType}/`)}>{tripTypes[data.tripType].label}</a>
         {data.sample && <span class="chip">Sample draft</span>}
+        {data.youtubeId && (
+          <a class="post-video-jump" href="#story-video">
+            ▶ {data.youtubeIsShort ? 'Watch companion Short' : 'Watch companion film'}
+          </a>
+        )}
       </p>
       <h1>{data.title}</h1>
       <p class="lede">{data.description}</p>
-      <p class="meta">
+      <p class="meta post-meta-bar">
         <a href={url(`/destinations/${slugify(data.destination)}/`)}>{data.destination}</a>
         <span aria-hidden="true">·</span>
         <a href={url(`/blog/region/${slugify(data.region)}/`)}>{data.region}</a>
+        <span aria-hidden="true">·</span>
+        <span>{stats.minutes} min read</span>
+        <span aria-hidden="true">·</span>
+        <span>{stats.photos} original photos</span>
       </p>
     </header>
     {
@@ -144,12 +186,38 @@ const structuredData = graph(...extraNodes);
       fetchpriority="high"
     />
     <AffiliateDisclosure />
+
+    {tocItems.length >= 3 && (
+      <nav class="post-toc" aria-labelledby="post-toc-heading">
+        <p class="post-toc-title" id="post-toc-heading">In this guide</p>
+        <ol class="post-toc-list">
+          {tocItems.map((item) => (
+            <li>
+              <a href={`#${item.slug}`} data-story-toc={item.slug}>
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
     {
       data.youtubeId ? (
-        <YouTubeEmbed id={data.youtubeId} title={`${data.title} on YouTube`} isShort={data.youtubeIsShort} />
+        <div id="story-video">
+          <YouTubeEmbed
+            id={data.youtubeId}
+            title={`${data.title} on YouTube`}
+            isShort={data.youtubeIsShort}
+            posterSrc={videoPoster?.src}
+            storySlug={post.id}
+          />
+        </div>
       ) : (
-        <p>
-          <a href={site.youtube} rel="noopener noreferrer">Watch our channel on YouTube</a>
+        <p class="post-yt-note">
+          <a href={site.youtube} rel="noopener noreferrer" target="_blank" data-story-yt-channel>
+            Watch our channel on YouTube<span class="sr-only"> (opens in a new tab)</span>
+          </a>
           {' '}for the films that pair with these stories.
         </p>
       )
@@ -163,7 +231,7 @@ const structuredData = graph(...extraNodes);
             <h2 id="post-faq-heading">Frequently asked questions</h2>
             <div class="faq-list">
               {data.faqs.map((item) => (
-                <details class="faq" open>
+                <details class="faq" open data-story-faq={item.q}>
                   <summary>{item.q}</summary>
                   <p>{item.a}</p>
                 </details>
@@ -173,10 +241,39 @@ const structuredData = graph(...extraNodes);
         )
       }
     </div>
-    <p>
-      More from the family on <a href={site.youtube} rel="noopener noreferrer">YouTube {site.youtubeHandle}</a>.
-    </p>
+
+    <aside class="post-share" aria-label="Save or share this guide">
+      <p class="post-share-label">Helpful for your trip planning? Save or share this guide:</p>
+      <div class="post-share-actions">
+        <button
+          type="button"
+          class="btn btn-secondary post-share-btn"
+          data-copy-link={canonicalUrl}
+          data-story-share="copy_link"
+        >
+          Copy link
+        </button>
+        <a
+          class="btn btn-secondary post-share-btn"
+          href={pinterestHref}
+          rel="noopener noreferrer"
+          target="_blank"
+          data-story-share="pinterest"
+        >
+          Save to Pinterest<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a
+          class="btn btn-secondary post-share-btn"
+          href={emailShareHref}
+          data-story-share="email"
+        >
+          Email guide
+        </a>
+      </div>
+    </aside>
+
     <NewsletterSignup />
+
     {
       data.tags.length > 0 && (
         <ul class="tag-list" aria-label="Tags">
@@ -188,13 +285,26 @@ const structuredData = graph(...extraNodes);
         </ul>
       )
     }
+
     {
-      related.length > 0 && (
-        <section aria-labelledby="more-here">
-          <h2 id="more-here">More from {data.destination}</h2>
-          <ul>
-            {related.map((entry: BlogPost) => (
-              <li><a href={url(`/blog/${entry.id}/`)}>{entry.data.title}</a></li>
+      relatedGroup.posts.length > 0 && (
+        <section class="post-related" aria-labelledby="more-here">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Continue reading</p>
+              <h2 id="more-here">{relatedGroup.heading}</h2>
+            </div>
+            <a href={url('/blog/')} data-story-related-all>All stories</a>
+          </div>
+          <ul class="card-grid cols-3">
+            {relatedGroup.posts.map((entry: BlogPost, idx: number) => (
+              <li
+                data-story-related-item
+                data-target-slug={entry.id}
+                data-position={String(idx + 1)}
+              >
+                <StoryCard post={entry} allPosts={posts} level="h3" />
+              </li>
             ))}
           </ul>
         </section>
@@ -202,3 +312,150 @@ const structuredData = graph(...extraNodes);
     }
   </article>
 </Base>
+
+<script>
+  import { trackEvent } from '../../lib/analytics';
+
+  const article = document.querySelector<HTMLElement>('[data-story-article]');
+  const progressBar = document.querySelector<HTMLElement>('#reading-progress-bar');
+
+  if (article) {
+    const slug = article.dataset.storySlug ?? '';
+    const destination = article.dataset.storyDestination ?? '';
+    const region = article.dataset.storyRegion ?? '';
+
+    // 1. Reading progress bar + GA4 scroll depth milestones
+    const scrollMilestones = [25, 50, 75, 90];
+    const firedScroll = new Set<number>();
+    let ticking = false;
+
+    function updateProgress() {
+      ticking = false;
+      const rect = article!.getBoundingClientRect();
+      const total = Math.max(1, article!.offsetHeight - window.innerHeight * 0.65);
+      const passed = Math.max(0, -rect.top);
+      const ratio = Math.min(1, passed / total);
+
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+
+      const pct = Math.round(ratio * 100);
+      for (const m of scrollMilestones) {
+        if (pct >= m && !firedScroll.has(m)) {
+          firedScroll.add(m);
+          trackEvent('story_scroll_milestone', {
+            story_slug: slug,
+            destination,
+            region,
+            percent_scrolled: m,
+          });
+        }
+      }
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateProgress);
+        }
+      },
+      { passive: true },
+    );
+    updateProgress();
+
+    // 2. Visible engaged-time milestones (15s, 30s, 60s, 120s)
+    const timeMilestones = [15, 30, 60, 120];
+    const firedTime = new Set<number>();
+    let visibleSeconds = 0;
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      visibleSeconds += 1;
+      for (const sec of timeMilestones) {
+        if (visibleSeconds >= sec && !firedTime.has(sec)) {
+          firedTime.add(sec);
+          trackEvent('story_engaged_time', {
+            story_slug: slug,
+            destination,
+            engaged_seconds: sec,
+          });
+        }
+      }
+      if (firedTime.size === timeMilestones.length) window.clearInterval(timer);
+    }, 1000);
+
+    // 3. Table of contents jump tracking
+    article.querySelectorAll<HTMLAnchorElement>('[data-story-toc]').forEach((link) => {
+      link.addEventListener('click', () => {
+        trackEvent('story_toc_click', {
+          story_slug: slug,
+          heading_id: link.dataset.storyToc ?? '',
+          heading_text: link.textContent?.trim() ?? '',
+        });
+      });
+    });
+
+    // 4. Trip series navigation tracking
+    article.querySelectorAll<HTMLAnchorElement>('[data-story-series]').forEach((link) => {
+      link.addEventListener('click', () => {
+        trackEvent('story_series_nav_click', {
+          story_slug: slug,
+          nav_role: link.dataset.storySeries ?? '',
+          target_url: link.getAttribute('href') ?? '',
+        });
+      });
+    });
+
+    // 5. Related story card click tracking
+    article.querySelectorAll<HTMLElement>('[data-story-related-item]').forEach((item) => {
+      item.addEventListener('click', (e) => {
+        const link = (e.target as HTMLElement | null)?.closest('a');
+        if (!link) return;
+        trackEvent('story_related_click', {
+          story_slug: slug,
+          target_slug: item.dataset.targetSlug ?? '',
+          position: Number(item.dataset.position ?? '0'),
+        });
+      });
+    });
+
+    // 6. FAQ toggle tracking
+    article.querySelectorAll<HTMLDetailsElement>('[data-story-faq]').forEach((details) => {
+      details.addEventListener('toggle', () => {
+        trackEvent('story_faq_toggle', {
+          story_slug: slug,
+          question: details.dataset.storyFaq ?? '',
+          is_open: details.open,
+        });
+      });
+    });
+
+    // 7. Share bar & copy-link interaction
+    article.querySelectorAll<HTMLElement>('[data-story-share]').forEach((el) => {
+      el.addEventListener('click', async () => {
+        const method = el.dataset.storyShare ?? '';
+        trackEvent('story_share_click', {
+          story_slug: slug,
+          method,
+        });
+
+        if (method === 'copy_link') {
+          const toCopy = el.dataset.copyLink ?? window.location.href;
+          try {
+            await navigator.clipboard.writeText(toCopy);
+            const original = el.textContent;
+            el.textContent = 'Link copied!';
+            window.setTimeout(() => {
+              el.textContent = original;
+            }, 2200);
+          } catch {
+            // Fallback if clipboard API is unavailable
+          }
+        }
+      });
+    });
+  }
+</script>

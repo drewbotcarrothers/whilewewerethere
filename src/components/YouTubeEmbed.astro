@@ -3,28 +3,89 @@ interface Props {
   id: string;
   title: string;
   isShort?: boolean;
+  posterSrc?: string;
+  storySlug?: string;
 }
 
-const { id, title, isShort = false } = Astro.props;
+const { id, title, isShort = false, posterSrc, storySlug = '' } = Astro.props;
 const safeId = encodeURIComponent(id);
 const watchUrl = isShort
   ? `https://www.youtube.com/shorts/${safeId}`
   : `https://www.youtube.com/watch?v=${safeId}`;
+const poster = posterSrc ?? `https://i.ytimg.com/vi/${safeId}/hqdefault.jpg`;
 ---
 
-<figure class:list={['video', isShort && 'video-short']}>
-  <iframe
-    src={`https://www.youtube-nocookie.com/embed/${safeId}`}
-    title={title}
-    width={isShort ? '315' : '560'}
-    height={isShort ? '560' : '315'}
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allowfullscreen
-    loading="lazy"></iframe>
+<figure
+  class:list={['video', isShort && 'video-short']}
+  data-yt-facade
+  data-yt-id={id}
+  data-yt-title={title}
+  data-yt-short={isShort ? 'true' : 'false'}
+  data-story-slug={storySlug}
+>
+  <div class="video-stage">
+    <button
+      type="button"
+      class="video-facade-btn"
+      aria-label={`Play ${isShort ? 'YouTube Short' : 'video'}: ${title}`}
+    >
+      <img src={poster} alt="" width={isShort ? '360' : '960'} height={isShort ? '640' : '540'} loading="lazy" />
+      <span class="video-facade-scrim" aria-hidden="true"></span>
+      <span class="video-facade-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.14v14l11-7-11-7z" />
+        </svg>
+      </span>
+      <span class="video-facade-pill">
+        {isShort ? 'Play Short' : 'Play film'}
+      </span>
+    </button>
+  </div>
   <figcaption>
-    <a href={watchUrl} rel="noopener noreferrer" target="_blank">
-      {isShort ? 'Watch this Short on YouTube' : 'Watch this video on YouTube'}
+    <span>{isShort ? 'Companion Short from this day.' : 'Companion film from this trip.'}</span>{' '}
+    <a href={watchUrl} rel="noopener noreferrer" target="_blank" data-story-yt-external>
+      {isShort ? 'Open Short on YouTube' : 'Watch on YouTube'}<span class="sr-only"> (opens in a new tab)</span>
     </a>
   </figcaption>
 </figure>
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  document.querySelectorAll<HTMLElement>('[data-yt-facade]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('.video-facade-btn');
+    const stage = root.querySelector<HTMLElement>('.video-stage');
+    const extLink = root.querySelector<HTMLAnchorElement>('[data-story-yt-external]');
+    const videoId = root.dataset.ytId ?? '';
+    const title = root.dataset.ytTitle ?? 'YouTube video';
+    const isShort = root.dataset.ytShort === 'true';
+    const slug = root.dataset.storySlug ?? '';
+
+    btn?.addEventListener('click', () => {
+      if (!stage || !videoId) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+      iframe.title = title;
+      iframe.width = isShort ? '315' : '560';
+      iframe.height = isShort ? '560' : '315';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      stage.replaceChildren(iframe);
+
+      trackEvent('story_video_play', {
+        story_slug: slug,
+        video_id: videoId,
+        video_format: isShort ? 'short' : 'full_film',
+      });
+    });
+
+    extLink?.addEventListener('click', () => {
+      trackEvent('story_youtube_click', {
+        story_slug: slug,
+        video_id: videoId,
+        video_format: isShort ? 'short' : 'full_film',
+      });
+    });
+  });
+</script>

@@ -2194,6 +2194,222 @@ textarea {
   white-space: nowrap;
 }
 
+/* ---------- Blog Post Retention & Reading UX ---------- */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: transparent;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--clay), var(--sun));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.post-meta-bar {
+  gap: 0.35rem 0.55rem;
+}
+
+.post-video-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.6rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--blush);
+  border: 1px solid var(--gold-soft);
+  color: var(--pine);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.post-video-jump:hover {
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.post-toc {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.05rem 1.25rem;
+}
+
+.post-toc-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.post-toc-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem 1.5rem;
+  font-size: 0.96rem;
+}
+
+@media (min-width: 760px) {
+  .post-toc-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.post-toc-list a {
+  color: var(--pine);
+  text-decoration: none;
+}
+
+.post-toc-list a:hover {
+  color: var(--clay);
+  text-decoration: underline;
+}
+
+/* Click-to-load YouTube facade inside posts */
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #120f0d;
+  border: 1px solid var(--line);
+}
+
+.video-short .video-stage {
+  width: min(100%, 22rem);
+  aspect-ratio: 9 / 16;
+}
+
+.video-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.video-facade-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #fffaf3;
+}
+
+.video-facade-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.video-facade-btn:hover img {
+  transform: scale(1.025);
+}
+
+.video-facade-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(18, 15, 12, 0.16), rgba(18, 15, 12, 0.52));
+}
+
+.video-facade-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4.1rem;
+  height: 4.1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 250, 243, 0.94);
+  color: var(--pine-deep);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.video-facade-btn:hover .video-facade-play {
+  transform: translate(-50%, -50%) scale(1.07);
+  background: #ffffff;
+}
+
+.video-facade-pill {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(18, 15, 12, 0.8);
+  color: #fffaf3;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.post-yt-note {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Quick share / save bar */
+.post-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 1.05rem 1.25rem;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.post-share-label {
+  margin: 0;
+  font-weight: 600;
+  color: var(--pine);
+}
+
+.post-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.post-share-btn {
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+/* Continue reading visual card section */
+.post-related {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

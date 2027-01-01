@@ -10,6 +10,7 @@ interface NavLink {
 interface Props {
   overviewHref?: string;
   overviewTitle?: string;
+  seriesLabel?: string;
   prev?: NavLink;
   next?: NavLink;
 }
@@ -17,6 +18,7 @@ interface Props {
 const {
   overviewHref = '/blog/paris-florence-sorrento-rome/',
   overviewTitle = 'From Paris to Rome (full trip overview & map)',
+  seriesLabel = 'Part of this trip series',
   prev,
   next,
 } = Astro.props;
@@ -24,12 +26,15 @@ const {
 
 <nav class="trip-series-nav" aria-label="Trip series navigation">
   <p class="trip-series-kicker">
-    Part of the Paris-to-Rome trip series: <a href={url(overviewHref)}>{overviewTitle}</a>
+    {seriesLabel}:{' '}
+    <a href={url(overviewHref)} data-story-series="overview">
+      {overviewTitle}
+    </a>
   </p>
   <div class="trip-series-links">
     {
       prev ? (
-        <a class="trip-series-card" href={url(prev.href)}>
+        <a class="trip-series-card" href={url(prev.href)} data-story-series="prev">
           <span class="trip-series-dir">&larr; {prev.label}</span>
           <strong>{prev.title}</strong>
         </a>
@@ -39,7 +44,7 @@ const {
     }
     {
       next ? (
-        <a class="trip-series-card trip-series-next" href={url(next.href)}>
+        <a class="trip-series-card trip-series-next" href={url(next.href)} data-story-series="next">
           <span class="trip-series-dir">{next.label} &rarr;</span>
           <strong>{next.title}</strong>
         </a>

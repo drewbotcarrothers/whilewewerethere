@@ -15,7 +15,31 @@ const slug = Astro.params.slug ?? '';
 const posts = await getPosts();
 const place = findDestination(posts, slug);
 if (!place) throw new Error(`Missing destination: ${slug}`);
-const description = `Stories from ${place.name} in ${place.region}, written after we were there.`;
+
+const hubGuides: Record<string, { intro: string; compareHref?: string; compareLabel?: string }> = {
+  'southern-caribbean': {
+    intro:
+      'Port-heavy Caribbean cruising out of San Juan, Puerto Rico — six islands in eight days combining rainforest waterfalls in Dominica, a private boat tour beneath the Pitons in St. Lucia, Magens Bay in St. Thomas, Barbados green monkeys, Devil’s Bridge in Antigua, and St. Kitts.',
+    compareHref: '/destinations/western-caribbean/',
+    compareLabel: 'Compare with our Western Caribbean cruise guides',
+  },
+  'western-caribbean': {
+    intro:
+      'A classic 7-night Western Caribbean route departing PortMiami — ideal for a first cruise, with sea days onboard Liberty of the Seas balanced by Labadee’s private beaches, Montego Bay’s craft market, Stingray City in Grand Cayman, and Cozumel’s turquoise waterfront.',
+    compareHref: '/destinations/southern-caribbean/',
+    compareLabel: 'Compare with our Southern Caribbean cruise guides',
+  },
+  'paris-to-rome': {
+    intro:
+      'Our full two-week early-fall route connecting Paris, Florence, Sorrento, the Amalfi Coast, Capri, Pompeii, and Rome — with honest pacing notes, transit tips, and matching city-by-city guides.',
+    compareHref: '/blog/region/europe/',
+    compareLabel: 'Browse all Europe itineraries',
+  },
+};
+
+const hub = hubGuides[place.slug];
+const description =
+  hub?.intro ?? `Stories from ${place.name} in ${place.region}, written after we were there.`;
 const crumbs = breadcrumb([
   { name: 'Home', path: '/' },
   { name: 'Destinations', path: '/destinations/' },
@@ -23,7 +47,7 @@ const crumbs = breadcrumb([
 ]);
 ---
 
-<Base title={place.name} description={description} jsonLd={graph(crumbs)}>
+<Base title={`${place.name} Travel Guides`} description={description} jsonLd={graph(crumbs)}>
   <div class="container">
     <header class="page-hero">
       <nav class="crumbs" aria-label="Breadcrumb">
@@ -33,20 +57,28 @@ const crumbs = breadcrumb([
           <li aria-current="page">{place.name}</li>
         </ol>
       </nav>
-      <p class="eyebrow">{place.region}</p>
+      <p class="eyebrow">{place.region} · {place.posts.length} {place.posts.length === 1 ? 'guide' : 'guides'}</p>
       <h1>{place.name}</h1>
       <p class="lede">
-        Every published story from {place.name}.
-        <a href={url(`/blog/region/${place.regionSlug}/`)}>More from {place.region}</a>.
+        {hub ? hub.intro : `Every published story from ${place.name}.`}
+      </p>
+      <p class="meta">
+        <a href={url(`/blog/region/${place.regionSlug}/`)}>More from {place.region}</a>
+        {hub?.compareHref && hub?.compareLabel && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href={url(hub.compareHref)}>{hub.compareLabel} →</a>
+          </>
+        )}
       </p>
     </header>
-    <ul class="card-grid">
+    <ul class="card-grid cols-3">
       {place.posts.map((post) => (
         <li>
-          <StoryCard post={post} />
+          <StoryCard post={post} allPosts={posts} />
         </li>
       ))}
     </ul>
-    <p class="fine">Films from these days, when we made them, are on <a href={site.youtube}>YouTube</a> and inside each story.</p>
+    <p class="fine">Films from these days, when we made them, are on <a href={site.youtube} rel="noopener noreferrer" target="_blank">YouTube</a> and embedded inside each story.</p>
   </div>
 </Base>

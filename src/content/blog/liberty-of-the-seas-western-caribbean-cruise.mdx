@@ -36,7 +36,9 @@ faqs:
 ---
 
 import { Image } from 'astro:assets';
+import PlanningBox from '../../components/PlanningBox.astro';
 import QuickFacts from '../../components/QuickFacts.astro';
+import TripSeriesNav from '../../components/TripSeriesNav.astro';
 import ship from '../../assets/trips/liberty-of-the-seas-western-caribbean-cruise/portmiami-cruise-ship.jpg';
 import couple from '../../assets/trips/liberty-of-the-seas-western-caribbean-cruise/andrew-michelle-onboard.jpg';
 import climbing from '../../assets/trips/liberty-of-the-seas-western-caribbean-cruise/liberty-of-the-seas-rock-climbing-wall.jpg';
@@ -73,6 +75,17 @@ It was just the two of us, on our first cruise ever: a 7-night Western Caribbean
     { label: 'Who went', value: 'Michelle and Andrew, on our first cruise ever' },
     { label: 'Highlights', value: 'Holding stingrays at Stingray City · Labadee beaches · FlowRider · Rock climbing wall · Mini golf · Formal night dinners' },
   ]}
+/>
+
+<PlanningBox
+  title="First-timer planning snapshot"
+  items={[
+    { label: 'Embarkation port', value: 'PortMiami, Florida', note: 'Easy flight connection from Toronto for a 7-night winter escape' },
+    { label: 'Itinerary pace', value: 'Balanced (4 ports + sea days)', note: 'Time to actually enjoy the FlowRider, climbing wall, and shows' },
+    { label: 'Can’t-miss excursion', value: 'Stingray City, Grand Cayman', note: 'Book early — shallow, crystal-clear sandbar encounter' },
+    { label: 'Tender port tip', value: 'Grand Cayman tenders ashore', note: 'Build extra buffer into your morning schedule' },
+  ]}
+  verdict="A 7-night Western Caribbean sailing is an ideal first cruise if you want action-packed ship amenities alongside an easy mix of beach, market, and wildlife ports."
 />
 
 <figure>
@@ -271,3 +284,15 @@ A few practical points help with planning:
 - **Book the standout excursion early:** Popular trips like Stingray City can fill up, so reserve ahead through the cruise line or a reputable operator.
 - **Plan for tenders:** In ports like George Town, Grand Cayman, ships anchor offshore and tender passengers in, which takes extra time.
 - **Check entry documents:** Requirements depend on your nationality and itinerary, so check current passport and entry rules for each country on your route before you sail.
+
+For a more port-heavy itinerary to compare with this one, read our [Southern Caribbean cruise review from San Juan](/blog/carnival-victory-southern-caribbean-cruise/).
+
+<TripSeriesNav
+  overviewHref="/blog/liberty-of-the-seas-western-caribbean-cruise/"
+  overviewTitle="Liberty of the Seas Western Caribbean Cruise (full port-by-port review)"
+  next={{
+    label: 'First port',
+    title: 'Labadee, Haiti Cruise Port Guide',
+    href: '/blog/labadee-haiti-cruise-port-guide/',
+  }}
+/>
